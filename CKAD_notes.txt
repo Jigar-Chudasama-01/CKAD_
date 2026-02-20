@@ -1,0 +1,104 @@
+Set-Alias -Name k -Value kubectl => use this on windows to set kubectl Alias k.
+
+a cluster contains of Master nodes, worker nodes
+nodes contain of pods and pods contain of containers.
+
+components of a cluster:
+
+API servers
+etcd
+controller
+scheduler
+
+kubelet service
+container runtime
+
+CRI container runtime interface
+OCI  open container initiative => imagespec runtimespec
+
+ctr is used to debug containerd
+nerdctl provides docker-like CLI for containerd
+
+crictl is used to debug container runtimes
+
+pods usually have one to one relation with containers.
+one pod can have different application containers => multi container pod
+
+k run nginxpod --image=nginx
+k delete pod nginxpod
+k edit pod nginxpod
+
+k scale --replicas=6 replicaset nginxreplicaset
+k apply -f nginxreplicaset.yaml
+
+replicasets do not remove the faulty pods by default. (like ones with wrong image name)
+
+k create namespace dev
+k get pods --all-namespaces
+k config set-context $(k config current-context) --namespace=dev
+
+k run nginxpodx --image=nginx --dry-run=client -o yaml > nginxpodx.yaml
+k create deployment nginxdeployment --image=nginx --replicas=2 --dry-run=client -o yaml > nginxdeployment.yaml
+
+k api-resources  [IMPORTANT⚠️]
+k explain pods --recursive [IMPORTANT⚠️]
+k explain pods.spec.containers
+
+docker history <image_name>
+
+In short, command array in pod definition file represents entrypoint in docker file,
+args array in pod def. file represents option provided to command in docker file.
+
+k create configmap cmap --from-literal=type=CVE
+k create secret generic --from-literal=password=root
+
+k taint nodes node-name key=value:taint-effect,
+where taint-effect can be NoSchedule,NoExecute,PreferNoSchedule
+
+k taint nodes node-name key=value:taint-effect-,
+the "-" at the end removes the taint
+
+also need to describe toleration section in pod file.
+
+k label nodes node01 size=large
+enter this label size=large in the nodeSelector property of pods.
+
+multi container pods:
+- side car: these containers start before main container and stop after main container. useful for aggregating logs from main container.
+- init containers: these containers are like one-shot containers. they do their job and exit.
+- multiple containers in same pod
+
+readiness probes are used to check if container is ready to serve users.
+
+liveness probes are used to check if application is actually live or not.liveness parameters are to 
+configured by developers.
+
+k logs -f <pod_name> <container_name_if_multiple_containers_in_same_pod>
+
+k top nodes
+k top pods
+these metrics are available after metrics-server is installed.
+
+k get pod -l key=value
+k get all -l "key1=value1,key2=value2"
+to filter pods by label.
+
+k apply -f deploy frontend => apply changes in deployment fronted such as change in image or replicas
+k rollout undo deployment/frontend
+k rollout history deployment/frontend
+k rollout status deployment/frontend
+
+k deployment strategies:
+- recreate
+- rolling update
+- blue-green : blue is current deployment. move to green after testing it. 
+- canary : keep most of current version pods but include few new version pods also, 
+if new version pods are working fine then move completely to new version pods.
+
+
+types of mounts: 1. volume mount    2.bind mount
+
+docker run -v database_data:/var/lib/mysql mysql
+if the volume database_data is not present, then it will be automatically created.
+the volume is available under /var/lib/docker/volumes folder in the host machine.
+

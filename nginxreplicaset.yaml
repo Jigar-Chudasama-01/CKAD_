@@ -1,0 +1,22 @@
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: nginxreplicaset
+  labels:
+    author: jigar
+spec:
+    template:
+      metadata:
+        name: nginxpod
+        labels:
+          author: jigar
+      spec:
+          containers:
+            - name: nginx
+              image: nginx
+    selector:
+      matchLabels:
+        author: jigar
+    replicas: 5
+...
